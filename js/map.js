@@ -1,8 +1,11 @@
 /* ═══════════ 汉志经纬 · 地图（部域晕 / 郡印 / 首县微点） ═══════════ */
 
 /* var（非 const）：map 挂到 window，测试页可直取 */
+/* maxBounds 须给足「内容 + 半视窗」（Leaflet 要求整幅视窗留在界内）：103 郡国点经 94.66–125.75、纬 17.47–41.75。
+   原 [[15,88],[44,137]] 下上谷、渔阳、右北平、辽东等缘边郡国在 zoom 7 无法居中；按「内容外扩 1920×1080 在 zoom 7 的半视窗 + 1.5°」取值，
+   经度绕旧中心 112.5°E 对称放宽（首屏钉心不变） */
 var map = L.map("map", {zoomControl: true, minZoom: 4, maxZoom: 12,
-  attributionControl: false, maxBounds: [[15, 88], [44, 137]], maxBoundsViscosity: .6});
+  attributionControl: false, maxBounds: [[10, 82], [48, 143]], maxBoundsViscosity: .6});
 map.fitBounds([[28, 100], [41, 126]]);
 
 /* 底图：Esri 地形（绢面滤镜见 css） */
@@ -174,22 +177,66 @@ function applyBuDim(){
   }
 }
 
-/* 容器未完成布局（尺寸 0）时飞行动画会 NaN——就绪前延迟重试 */
-function safeFly(bounds, opts){
-  if (map.getSize().x > 40){
-    try{ map.flyToBounds(bounds, opts); }
-    catch(e){ map.fitBounds(bounds); }
-  } else {
-    setTimeout(()=>safeFly(bounds, opts), 250);
+/* 面板遮挡下的可视留白（旗舰站 viewInsets 同构——建站时未抄全，此前点目标一律按整窗居中：
+   面板开着时目标挤在可视地图区右侧，离面板左缘只有百余像素）。
+   open：true = 随后必开面板（本站点飞行无不如此——openJun / revealJun 皆先飞后开面板）。
+   面板按布局盒量（offsetLeft / offsetTop），不受滑入动画进度影响。
+   基础留白按本站实测：顶=检索框下缘 44、底=底栏上缘到窗底 46，各留 6 余量。
+   窄屏面板若在底部成抽屉（布局盒上缘落在容器下段）→ 让下；否则是右侧卷宗 → 让右。面板横跨整幅时无可让之位，不让。 */
+function viewInsets(open){
+  const sz = map.getSize(), ins = {l: 24, t: 50, r: 12, b: 52};
+  const rr = document.getElementById("rail");
+  if (rr && rr.getBoundingClientRect().width > 0) ins.l = Math.max(ins.l, rr.getBoundingClientRect().right + 24);
+  const pn = document.getElementById("panel");
+  /* 显示与否看 getClientRects（display:none 即 0）——fixed 定位的元素 offsetParent 恒为 null，拿它判断会把面板整段跳过 */
+  if (pn && pn.getClientRects().length && (open === true || pn.classList.contains("open"))){
+    /* 抽屉还是卷宗看布局盒上缘：抽屉贴底（上缘落在容器下段），卷宗自顶栏下沿起。不能问计算样式 top 是否为 auto——
+       定位元素的 top 解析值是用值（像素），抽屉也返回 "248px" */
+    if (pn.offsetTop > sz.y * .25) ins.b = Math.max(ins.b, sz.y - pn.offsetTop + 12);
+    else ins.r = Math.max(ins.r, sz.x - pn.offsetLeft + 12);
   }
+  /* 留白不按比例收（旗舰的 .58/.6 收缩在这里反而不利）：窗口越窄，收剩的偏移越把目标推向面板边线、把取景挤到面板底下；
+     窄屏抽屉同理会被压得偏离抽屉上方的正中。只在面板横跨整幅（窄屏全屏卷宗，左右无可让之位）或竖跨整幅时不让——
+     关掉面板后目标仍在正中 */
+  if (ins.l + ins.r >= sz.x) ins.r = 12;
+  if (ins.t + ins.b >= sz.y) ins.b = 52;
+  return ins;
 }
-function safeFlyTo(center, zoom, opts){
-  if (map.getSize().x > 40){
-    try{ map.flyTo(center, zoom, opts); }
-    catch(e){ map.setView(center, zoom); }
-  } else {
-    setTimeout(()=>safeFlyTo(center, zoom, opts), 250);
-  }
+
+/* 容器未完成布局（尺寸 0）时飞行动画会 NaN——就绪前延迟重试（open 一并下传）。
+   范围取景：留白直接作 paddingTopLeft / paddingBottomRight */
+function safeFly(bounds, opts, open){
+  const run = ()=>{
+    const o = Object.assign({}, opts);
+    const i = viewInsets(open);
+    o.paddingTopLeft = [i.l, i.t];
+    o.paddingBottomRight = [i.r, i.b];
+    try{ map.flyToBounds(bounds, o); }
+    catch(e){ map.fitBounds(bounds); }
+  };
+  if (map.getSize().x > 40) run();
+  else setTimeout(()=>safeFly(bounds, opts, open), 250);
+}
+/* 点目标飞行：open === true（随后必开面板）时视心偏移 (r−l)/2, (b−t)/2——目标即落在未被遮挡区的中心。
+   按飞行收尾的那一级投影（动画态 flyTo 不吸附缩放） */
+function safeFlyTo(center, zoom, opts, open){
+  const run = ()=>{
+    let target = center;
+    if (open === true){
+      /* 按飞行收尾的那一级投影（旗舰同口径）：动画态 flyTo 不吸附缩放，传入级数原样生效；
+         仅 animate:false / 无 3D 变换（转交 setView、会吸附）才按吸附后的级别 */
+      const i = viewInsets(true), any3d = L.Browser.any3d, snap = any3d ? map.options.zoomSnap : 1;
+      const z = (any3d && !(opts && opts.animate === false)) || !snap ? zoom
+        : Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), Math.round(zoom / snap) * snap));
+      const p = map.project(center, z);
+      p.x += (i.r - i.l) / 2; p.y += (i.b - i.t) / 2;
+      target = map.unproject(p, z);
+    }
+    try{ map.flyTo(target, zoom, opts); }
+    catch(e){ map.setView(target, zoom); }
+  };
+  if (map.getSize().x > 40) run();
+  else setTimeout(()=>safeFlyTo(center, zoom, opts, open), 250);
 }
 
 /* 部域选择 */
@@ -236,7 +283,7 @@ function revealJun(buId, name){
   selectBu(buId);
   openJun(bu, u);
   setTimeout(()=>{
-    safeFlyTo(u.c, 7, {duration: 1});
+    safeFlyTo(u.c, 7, {duration: 1}, true);   /* 面板随后必开（openJun 先飞后 showPanel） */
     const ring = L.circleMarker(u.c, {radius: 14, weight: 2.2, color: "#a8391f",
       opacity: .9, fill: false, className: "evring"}).addTo(map);
     setTimeout(()=>map.removeLayer(ring), 3200);

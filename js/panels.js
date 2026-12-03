@@ -161,7 +161,7 @@ function openJun(bu, u){
     }
   };
   pbody.querySelectorAll(".chip.bdg").forEach(c=>c.onclick=()=>jumpInJunText(bu, u, BADGE_LABELS.find(b=>b[0] === c.dataset.k)[1]));
-  if (u.c) safeFlyTo(u.c, 7, {duration: 1.1});
+  if (u.c) safeFlyTo(u.c, 7, {duration: 1.1}, true);   /* 面板随后必开（下方 showPanel） */
   syncHash("bu=" + bu.id + "&jun=" + encodeURIComponent(u.n));
   showPanel();
 }

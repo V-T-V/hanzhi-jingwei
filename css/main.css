@@ -243,6 +243,18 @@ footer .right span{cursor:default}
 footer .right span.link{cursor:pointer;color:var(--ink-mid)}
 footer .right span.link:hover{color:var(--cinnabar-d)}
 #bookstat{color:var(--xuan-d)}
+/* 页脚单行预算（旗舰「页脚单行预算」同法）。此前没有任何一档规则：CJK 逐字可断，宽度不够时按钮被压成竖排（1366 以下七个按钮皆是）。
+   子项不收缩、不折行；视口越窄越先让位装饰性信息。断点取自实测自然宽度（2026-12-04，离线徽标已显示），各留 40px 给字体回退：
+   全部可见需视口 ≥1420；藏标题字与文本出处 ≥1160；再收紧间距 ≥1115；再藏计量 ≥776；
+   手机档（署名组整组隐去，只留功能按钮）≥398，再紧排 ≥355 */
+footer > *{flex:none;white-space:nowrap}
+footer{overflow-x:auto;scrollbar-width:none}     /* 最后兜底：整条可横向滚动，不出滚动条 */
+footer::-webkit-scrollbar{display:none}
+@media (max-width:1459px){ footer .ftools-label,footer .right > span:not(#swstate):not(.link):not(:last-child){display:none} }
+@media (max-width:1199px){ footer{gap:8px} }
+@media (max-width:1154px){ footer #bookstat,footer .sep{display:none} }
+@media (max-width:815px){ footer .right{display:none} }
+@media (max-width:437px){ footer{gap:4px;padding:0 8px} }
 .ftool{
   appearance:none;background:none;border:none;cursor:pointer;font-family:inherit;
   font-size:12px;letter-spacing:1px;color:var(--ink-mid);padding:4px 2px;
