@@ -100,7 +100,9 @@ var map3d = null;
       ? map3d.getSource("pillars")._data.features.length : pillarGeo().features.length),
   };
 
-  if (!mapOk) return;
+  /* 容器缺席亦不建图：沙箱页（tests/test_3d.html）载了 maplibre 却无 #map3d——有 WebGL 的环境下
+     原会走到 new Map 抛「Container 'map3d' not found」（本站 run_tests 以无 GPU 模式跑才没看见） */
+  if (!mapOk || !el) return;
 
   maplibregl.accessToken = "";
   map3d = new maplibregl.Map({
