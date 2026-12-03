@@ -2,24 +2,24 @@
    三级缓存：SHELL 外壳预存 · TEXTS 全文懒存 · TILES 瓦片限额存
    VERSION 与 index.html 的 ?v 同步。 */
 
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = "hz-" + VERSION + "-shell";
 const TEXTS = "hz-" + VERSION + "-texts";
 const TILES = "hz-" + VERSION + "-tiles";
 const TILE_CAP = 1200;
 const SHELL_FILES = [
   "./", "./index.html", "./3d.html", "./manifest.json",
-  "./css/main.css?v=4",
+  "./css/main.css?v=5",
   "./vendor/leaflet.js", "./vendor/leaflet.css",
   "./vendor/maplibre-gl.js", "./vendor/maplibre-gl.css",
-  "./data/site_data.js?v=4",
+  "./data/site_data.js?v=5",
   "./data/xref_yh.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",
-  "./js/config.js?v=4", "./js/map.js?v=4", "./js/panels.js?v=4",
-  "./js/rail.js?v=4", "./js/search.js?v=4", "./js/reader.js?v=4",
-  "./js/ft_core.js?v=4", "./js/fulltext.js?v=4",
-  "./js/app.js?v=4", "./js/modes.js?v=4",
-  "./js/ftworker.js", "./js/map3d.js?v=4",
+  "./js/config.js?v=5", "./js/map.js?v=5", "./js/panels.js?v=5",
+  "./js/rail.js?v=5", "./js/search.js?v=5", "./js/reader.js?v=5",
+  "./js/ft_core.js?v=5", "./js/fulltext.js?v=5",
+  "./js/app.js?v=5", "./js/modes.js?v=5",
+  "./js/ftworker.js", "./js/map3d.js?v=5",
 ];
 
 self.addEventListener("install", e => {

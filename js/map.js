@@ -147,6 +147,7 @@ function drawHulls(){
       html: `<div class="dao-lab">${bu.name}</div>`}), interactive: false,
       zIndexOffset: -600}).addTo(hullLayer);
   });
+  hideBuriedLabels();
 }
 
 /* 缩放分级：首县微点 zoom≥6；郡名常显 zoom≥7 */
@@ -160,8 +161,50 @@ function applyZoomGates(){
     m.bindTooltip(tip.content, tip.opts);
   });
   applyBuDim();
+  hideBuriedLabels();     // 重绑后的常显郡名是新元素，按当前遮挡排一次
 }
 map.on("zoomend", applyZoomGates);
+
+/* 界面遮挡：常显郡名（.fulab）与部域名（.dao-lab）被顶栏 / 左栏 / 底栏 / 已开面板探进文字盒超过 2px 即整条隐去——
+   否则沿面板、左栏边线切半截（「河东」只剩半个「河」）。
+   不按面积比例判：汉志实测「河內」只被面板压去三成面积，压掉的却是右内边距加「內」字的三分之一；
+   「江夏」「常山」被压两成多面积时字头已去一半。只压到内边距的留着。
+   平移结束后排一次；面板开合不触发 moveend，class 一变即补排。
+   面板量布局盒（offsetLeft / offsetWidth，与 viewInsets 同法），不量 getBoundingClientRect：滑入是 transform 过渡，
+   开屏负载重时会拖过 1 秒——「class 变化后等一拍再排」与飞行收尾的 moveend 都可能落在滑入途中，量到的是途中的矩形，
+   终位之下的标签没隐去、此后再无人排（寰宇实测 5 次漏 3 次）。布局盒不受变换影响：class 一变即按终位排 */
+function textBox(el){
+  const r = el.getBoundingClientRect(), cs = getComputedStyle(el), n = s => parseFloat(s) || 0;
+  const l = n(cs.paddingLeft) + n(cs.borderLeftWidth), t = n(cs.paddingTop) + n(cs.borderTopWidth);
+  const rr = n(cs.paddingRight) + n(cs.borderRightWidth), b = n(cs.paddingBottom) + n(cs.borderBottomWidth);
+  return { left: r.left + l, top: r.top + t, right: r.right - rr, bottom: r.bottom - b };   // 内容盒 = 边框盒去内边距与边线
+}
+function hideBuriedLabels(){
+  const obst = ["header", "#rail", "footer"]
+    .map(s => document.querySelector(s))
+    .filter(e => e && e.getBoundingClientRect().width > 0)
+    .map(e => e.getBoundingClientRect());
+  const pn = document.getElementById("panel");   // fixed 定位：offsetParent 为 null，offset 即视口坐标（页面不滚动）
+  if (pn && pn.classList.contains("open"))
+    obst.push({ left: pn.offsetLeft, top: pn.offsetTop, right: pn.offsetLeft + pn.offsetWidth, bottom: pn.offsetTop + pn.offsetHeight });
+  const bury = el => {
+    if (!el) return;
+    el.style.display = "";
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const c = textBox(el);
+    const buried = obst.some(p => Math.min(c.right, p.right) - Math.max(c.left, p.left) > 2
+                                && Math.min(c.bottom, p.bottom) - Math.max(c.top, p.top) > 2);
+    if (buried) el.style.display = "none";
+  };
+  map.getContainer().querySelectorAll(".fulab").forEach(bury);
+  hullLayer.eachLayer(m => bury(m.getElement() && m.getElement().firstElementChild));
+}
+map.on("moveend", hideBuriedLabels);
+if (document.getElementById("panel")){
+  new MutationObserver(hideBuriedLabels)
+    .observe(document.getElementById("panel"), {attributes: true, attributeFilter: ["class"]});
+}
 
 /* 部域选淡出：非选中部域的印/点加 .dim */
 function applyBuDim(){
