@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
 <script src="vendor/leaflet.js" defer></script>
-<link rel="stylesheet" href="css/main.css?v=6">
+<link rel="stylesheet" href="css/main.css?v=7">
 </head>
 <body class="nopanel">
 
@@ -71,6 +71,9 @@
   <div id="pbody"></div>
 </section>
 
+<!-- 手机（≤720）：纲目抽屉开关，学旗舰站的 #railtoggle。放在面板之后：面板开着时用兄弟选择器隐去 -->
+<button id="railtoggle" title="纲目">纲目</button>
+
 <footer>
   <span class="ftools-label">探索</span>
   <button class="ftool" id="wanderlink" title="随机入一郡读其户口县目">⚑ 漫游</button>
@@ -101,16 +104,16 @@
 <!-- 加载链：解析数据 → 配置 → 地图 → 面板/纲目/检索 → 阅读器 → 全文核 → 启动 → 深链 -->
 <script src="data/site_data.js" defer></script>
 <script src="data/xref_yh.js" defer></script>
-<script src="js/config.js?v=6" defer></script>
-<script src="js/map.js?v=6" defer></script>
-<script src="js/panels.js?v=6" defer></script>
-<script src="js/rail.js?v=6" defer></script>
-<script src="js/search.js?v=6" defer></script>
-<script src="js/reader.js?v=6" defer></script>
-<script src="js/ft_core.js?v=6" defer></script>
-<script src="js/fulltext.js?v=6" defer></script>
-<script src="js/app.js?v=6" defer></script>
-<script src="js/modes.js?v=6" defer></script>
+<script src="js/config.js?v=7" defer></script>
+<script src="js/map.js?v=7" defer></script>
+<script src="js/panels.js?v=7" defer></script>
+<script src="js/rail.js?v=7" defer></script>
+<script src="js/search.js?v=7" defer></script>
+<script src="js/reader.js?v=7" defer></script>
+<script src="js/ft_core.js?v=7" defer></script>
+<script src="js/fulltext.js?v=7" defer></script>
+<script src="js/app.js?v=7" defer></script>
+<script src="js/modes.js?v=7" defer></script>
 <script>
 /* PWA：HTTP(S) 下注册 Service Worker（file:// 静默跳过，失败不影响站点） */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {

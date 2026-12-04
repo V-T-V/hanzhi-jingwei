@@ -109,6 +109,14 @@ header>*{pointer-events:auto}
 }
 #rail .rt small{display:block;font-size:9px;letter-spacing:2px;color:var(--ink-faint);margin-top:2px}
 #raillist{overflow-y:auto;flex:1;padding:4px 0 10px}
+/* 手机：纲目抽屉开关（≤720 才显示，规则见文件末尾的响应式段）。竖排两字，与左栏同一副麻纸样式，落在标题栏第二行之下 */
+#railtoggle{
+  display:none;position:fixed;left:10px;top:128px;z-index:24;width:34px;padding:10px 0;
+  writing-mode:vertical-rl;text-align:center;font-family:inherit;font-size:12px;line-height:1.25;letter-spacing:1px;
+  color:var(--xuan-d);background:linear-gradient(180deg,var(--paper-3),var(--paper-2));border:1px solid var(--line);cursor:pointer;
+  transition:left .3s cubic-bezier(.2,.75,.25,1),opacity .2s;
+}
+#railtoggle:hover{background:var(--xuan);color:#f6efdc;border-color:var(--xuan)}
 #raillist::-webkit-scrollbar{width:5px}
 #raillist::-webkit-scrollbar-thumb{background:rgba(118,94,54,.3)}
 .ri{
@@ -384,9 +392,19 @@ body.mono .dao-lab{display:none}
 .yfcard .yf-q{font-size:12px;color:var(--ink-mid);line-height:1.85;margin-top:5px}
 
 /* 响应式（≤720px 底部抽屉） */
+/* 手机（≤720）：纲目收成抽屉。此前这一档直接 display:none——手机上没有纲目，栏里的图层开关也一并点不到。
+   竖排「纲目」按钮拉出，再点 / 点抽屉外 / 点部域（面板开）收起，点郡国展开下属条目时不收；抽屉自标题栏第二行下方起。
+   面板开着时按钮隐去（面板是贴底抽屉，矮屏上会压到按钮） */
 @media(max-width:720px){
-  #rail{display:none}
+  #railtoggle{display:block}
+  #rail{
+    display:flex;left:10px;top:128px;bottom:56px;width:min(216px,calc(100vw - 60px));
+    transform:translateX(calc(-100% - 12px));transition:transform .3s cubic-bezier(.2,.75,.25,1);
+  }
+  body.rail-open #rail{transform:none}
+  body.rail-open #railtoggle{left:calc(10px + min(216px,100vw - 60px) + 4px)}
   #panel{left:10px;right:10px;width:auto;top:auto;bottom:56px;max-height:62vh}
+  #panel.open ~ #railtoggle{opacity:0;pointer-events:none}
   header{flex-wrap:wrap}
   #searchwrap{flex:1 1 100%}
   footer .right span:not(.link){display:none}
@@ -405,7 +423,10 @@ body.mono .dao-lab{display:none}
 .xsamp .xs-head{font-family:"KaiTi","楷体",serif;font-size:14.5px;letter-spacing:2px;color:var(--ink)}
 .xsamp .xs-q{font-size:12px;color:var(--ink-mid);line-height:1.9;margin:4px 2px 0;text-indent:0}
 .xsamp .xs-src{color:var(--ink-faint);font-size:10.5px;letter-spacing:1px}
-@media (max-width:720px){ #map .leaflet-control-zoom{margin-left:10px;margin-top:128px} }
+/* 左栏成抽屉后缩放控件贴到「纲目」按钮右侧 */
+@media (max-width:720px){ #map .leaflet-control-zoom{margin-left:52px;margin-top:128px} }
+/* 手机：标题栏折成两行后，指北针（top:76）被第二行的检索框压住、只露出半圈（亲验 600 / 390 宽）——落到标题栏之下，与「纲目」开关同一行 */
+@media (max-width:720px){ .north{top:128px} }
 /* 手机：面板正文只有约 300px，四列统计块被数字撑破、第四块出界被切（「郡國口」只剩半截）——改两列 */
 @media (max-width:720px){ .stat-strip{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:360px){ .stat-strip .st b{font-size:17px} }           /* 320 宽正文仅 234px，20px 的「59,594,978」仍撑出 4px */

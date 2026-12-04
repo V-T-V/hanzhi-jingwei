@@ -31,6 +31,16 @@ function dismissBoot(cb){
 }
 var _bt = document.getElementById("boot");
 if (_bt) _bt.onclick = ()=>dismissBoot(()=>openIntro());
+/* 手机：纲目抽屉开关（学旗舰站 app.js 的 #railtoggle）。再点、点抽屉外、点部域（面板开）都收起；点郡国展开下属条目时不收 */
+var _rt = document.getElementById("railtoggle"), _railEl = document.getElementById("rail");
+if (_rt && _railEl) {
+  var railClose = ()=>document.body.classList.remove("rail-open");
+  _rt.addEventListener("click", e=>{ e.stopPropagation(); document.body.classList.toggle("rail-open"); });
+  document.addEventListener("click", e=>{ if (!_railEl.contains(e.target)) railClose(); });
+  window.addEventListener("hashchange", railClose);
+  /* 面板一开抽屉就收：本站各处各自给 #panel 加 .open，逐处补一句不如盯着它的类名（学旗舰站 panels.js 的收起） */
+  new MutationObserver(railClose).observe(document.getElementById("panel"), {attributes: true, attributeFilter: ["class"]});
+}
 
 /* ── 书签（localStorage，至多 30） ── */
 const BM = {
