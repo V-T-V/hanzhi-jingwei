@@ -180,13 +180,20 @@ function textBox(el){
   return { left: r.left + l, top: r.top + t, right: r.right - rr, bottom: r.bottom - b };   // 内容盒 = 边框盒去内边距与边线
 }
 function hideBuriedLabels(){
-  const obst = ["header", "#rail", "footer"]
+  const obst = [".brand", "#searchwrap", "#rail", "footer", "#map .leaflet-control-zoom"]
     .map(s => document.querySelector(s))
     .filter(e => e && e.getBoundingClientRect().width > 0)
     .map(e => e.getBoundingClientRect());
   const pn = document.getElementById("panel");   // fixed 定位：offsetParent 为 null，offset 即视口坐标（页面不滚动）
   if (pn && pn.classList.contains("open"))
     obst.push({ left: pn.offsetLeft, top: pn.offsetTop, right: pn.offsetLeft + pn.offsetWidth, bottom: pn.offsetTop + pn.offsetHeight });
+  /* 窗口边同理：文字盒越出地图容器超过 2px，露出的也是半截（面板悬在右缘内 18px，「城陽國」「九江」从缝里只探出小半截）。容器之外按四条遮挡带算，与界面遮挡物走同一条判法 */
+  const cr = map.getContainer().getBoundingClientRect();
+  obst.push(
+    { left: cr.left - 1e4, top: cr.top - 1e4, right: cr.left, bottom: cr.bottom + 1e4 },
+    { left: cr.right, top: cr.top - 1e4, right: cr.right + 1e4, bottom: cr.bottom + 1e4 },
+    { left: cr.left - 1e4, top: cr.top - 1e4, right: cr.right + 1e4, bottom: cr.top },
+    { left: cr.left - 1e4, top: cr.bottom, right: cr.right + 1e4, bottom: cr.bottom + 1e4 });
   const bury = el => {
     if (!el) return;
     el.style.display = "";

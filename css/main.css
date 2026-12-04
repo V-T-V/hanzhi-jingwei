@@ -26,7 +26,8 @@ body{
   background:var(--paper-3)!important;color:var(--ink)!important;
   border-color:var(--line)!important;font-weight:400!important;
 }
-#map .leaflet-control-zoom{border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(60,45,20,.18)}
+/* 缩放控件挪到左栏右侧、顶栏之下：Leaflet 默认的左上角 (10,10) 被标题栏的品牌框整个盖住，建站起两个按钮都点不到（八站同病；旗舰站早已并入右缘控件列）。面板开着时是右幅卷宗，压不着这里 */
+#map .leaflet-control-zoom{margin-left:228px;margin-top:80px;border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(60,45,20,.18)}
 .paper-wash{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:
     radial-gradient(ellipse 140% 110% at 50% 40%,transparent 52%,rgba(118,96,54,.14) 100%),
@@ -404,3 +405,7 @@ body.mono .dao-lab{display:none}
 .xsamp .xs-head{font-family:"KaiTi","楷体",serif;font-size:14.5px;letter-spacing:2px;color:var(--ink)}
 .xsamp .xs-q{font-size:12px;color:var(--ink-mid);line-height:1.9;margin:4px 2px 0;text-indent:0}
 .xsamp .xs-src{color:var(--ink-faint);font-size:10.5px;letter-spacing:1px}
+@media (max-width:720px){ #map .leaflet-control-zoom{margin-left:10px;margin-top:128px} }
+/* 手机：面板正文只有约 300px，四列统计块被数字撑破、第四块出界被切（「郡國口」只剩半截）——改两列 */
+@media (max-width:720px){ .stat-strip{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:360px){ .stat-strip .st b{font-size:17px} }           /* 320 宽正文仅 234px，20px 的「59,594,978」仍撑出 4px */
